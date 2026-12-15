@@ -1874,3 +1874,28 @@ button {
 .ad-unit--bottom {
   margin: 32px 0;
 }
+
+/* --------------------------------------------------------------- 본문 이미지·캡션 */
+
+.prose figure {
+  margin: 2em 0;
+}
+
+.prose figure img {
+  margin: 0;
+  width: 100%;
+}
+
+.prose figcaption {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .prose figure img {
+    border-radius: var(--radius-sm);
+  }
+}
