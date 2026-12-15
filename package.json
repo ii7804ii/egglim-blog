@@ -1,0 +1,19 @@
+{
+  "name": "egglim-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "이끌림 노트(Igglim Note) — 생활·정책·통계·여행 실전 가이드",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^5.18.2",
+    "remark-gfm": "^4.0.1"
+  }
+}

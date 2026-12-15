@@ -1,0 +1,55 @@
+---
+import { SITE, CATEGORIES } from '../config';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label={`${SITE.name} 홈`}>
+      <span class="brand-mark" aria-hidden="true">잇</span>
+      <span class="brand-text">
+        <span class="brand-name">{SITE.name}</span>
+        <span class="brand-sub">{SITE.nameEn}</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="주요 메뉴">
+      {CATEGORIES.map((c) => (
+        <a class:list={['nav-link', { 'is-active': isActive(`/category/${c.key}/`) }]} href={`/category/${c.key}/`}>
+          {c.name}
+        </a>
+      ))}
+      <a class:list={['nav-link', { 'is-active': isActive('/about') }]} href="/about/">소개</a>
+    </nav>
+
+    <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <div class="wrap">
+      <ul>
+        {CATEGORIES.map((c) => (
+          <li><a href={`/category/${c.key}/`}>{c.name}</a></li>
+        ))}
+        <li><a href="/about/">사이트 소개</a></li>
+        <li><a href="/contact/">문의하기</a></li>
+        <li><a href="/privacy/">개인정보처리방침</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+
+  toggle?.addEventListener('click', () => {
+    const open = menu?.classList.toggle('is-open') ?? false;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  });
+</script>

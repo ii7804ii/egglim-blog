@@ -1,0 +1,42 @@
+---
+import { getCategory } from '../config';
+import { tagLabel } from '../data/tags';
+import { formatDateShort, readingTime, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  /** 카드 상단에 표시할 읽기 시간 등 부가 정보 표시 여부 */
+  showTags?: boolean;
+}
+
+const { post, showTags = false } = Astro.props;
+const category = getCategory(post.data.category);
+const minutes = readingTime(post.body);
+---
+
+<article class="card">
+  <div class="card-top">
+    <a class:list={['chip']} href={`/category/${category.key}/`}>{category.name}</a>
+    <span class="card-date">{formatDateShort(post.data.pubDate)}</span>
+  </div>
+
+  <h3 class="card-title">
+    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+  </h3>
+
+  <p class="card-desc">{post.data.description}</p>
+
+  <div class="card-foot">
+    <span>{minutes}분 읽기</span>
+    <span class="dot" aria-hidden="true"></span>
+    <span>{post.data.tags.slice(0, 2).map(tagLabel).join(' · ') || '가이드'}</span>
+  </div>
+
+  {showTags && post.data.tags.length > 0 && (
+    <div class="tag-list" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bg-tint);">
+      {post.data.tags.map((tag) => (
+        <a class="tag" href={`/tag/${tag}/`}>{tagLabel(tag)}</a>
+      ))}
+    </div>
+  )}
+</article>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getPublishedPosts } from '../../lib/posts';
+import { tagLabel } from '../../data/tags';
+import { SITE } from '../../config';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const posts = (await getPublishedPosts()).filter((p) => p.data.tags.includes(tag));
+const label = tagLabel(tag);
+---
+
+<BaseLayout
+  title={`#${label} 태그 글`}
+  description={`${SITE.name}에서 ${label} 주제로 정리한 글 목록입니다.`}
+>
+  <Breadcrumbs items={[{ label: '태그' }, { label: `#${label}` }]} />
+
+  <div class="wrap">
+    <header class="page-head">
+      <span class="eyebrow">Tag</span>
+      <h1 class="page-title">#{label}</h1>
+      <p class="page-lead">이 태그가 붙은 글 {posts.length}편입니다.</p>
+    </header>
+
+    <div class="post-grid" style="padding-bottom:60px;">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </div>
+</BaseLayout>

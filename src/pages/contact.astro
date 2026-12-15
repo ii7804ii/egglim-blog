@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout
+  title="문의하기"
+  description={`${SITE.name}에 글 내용 정정, 제휴, 오류 신고를 문의하는 방법을 안내합니다.`}
+>
+  <Breadcrumbs items={[{ label: '문의하기' }]} />
+
+  <div class="wrap wrap--narrow">
+    <header class="page-head">
+      <span class="eyebrow">Contact</span>
+      <h1 class="page-title">문의하기</h1>
+      <p class="page-lead">
+        글 내용의 오류 신고, 자료 요청, 제휴 문의를 받습니다. 확인 후 영업일 기준 2~3일 안에 답변드립니다.
+      </p>
+    </header>
+
+    <div class="contact-card">
+      <h2 style="font-size:1.1rem;margin-bottom:6px;">이메일로 문의하기</h2>
+      <p style="color:var(--muted);font-size:.92rem;margin-bottom:14px;">
+        아래 주소로 메일을 보내 주세요. 제목에 문의 종류를 적으면 확인이 빠릅니다.
+      </p>
+      <a class="contact-mail" href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent(`[${SITE.name}] 문의`)}`}>
+        ✉ {SITE.contactEmail}
+      </a>
+
+      <ul class="notice-list">
+        <li>
+          <strong>글 내용 정정·오류 신고</strong>
+          해당 글 주소와 문제가 되는 부분(문장 또는 숫자), 확인 가능한 근거 자료를 함께 보내 주세요.
+          제도·요율이 바뀐 경우에는 시행일과 근거 자료를 알려 주시면 확인 후 본문에 반영합니다.
+        </li>
+        <li>
+          <strong>자료·인용 요청</strong>
+          사용할 자료의 범위와 용도를 알려 주세요. 출처 표기 조건을 함께 안내드립니다.
+        </li>
+        <li>
+          <strong>제휴·광고 문의</strong>
+          제품·서비스 소개 제안은 받고 있지만, 글의 결론이나 비교 순위를 조건으로 하는 제안은 받지 않습니다.
+          광고임이 드러나지 않는 기만적 형태의 게재도 하지 않습니다.
+        </li>
+      </ul>
+
+      <div class="callout callout--warn" style="margin-top:24px;">
+        <span class="callout-title">보내지 말아야 할 정보</span>
+        <p>
+          주민등록번호, 계좌번호, 카드번호, 상세 주소, 건강 관련 민감 정보는 메일로 보내지 마세요.
+          이 사이트는 이런 정보를 요청하지 않으며, 문의 처리에 필요하지 않습니다.
+        </p>
+      </div>
+
+      <p style="margin:24px 0 0;color:var(--muted);font-size:.9rem;">
+        운영: {SITE.name}({SITE.nameEn}) · 에디터 {SITE.author}
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,45 @@
+---
+import { SITE, CATEGORIES } from '../config';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">잇</span>
+          <span class="brand-text">
+            <span class="brand-name">{SITE.name}</span>
+            <span class="brand-sub">{SITE.nameEn}</span>
+          </span>
+        </a>
+        <p class="footer-about">{SITE.description}</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>카테고리</h3>
+        <ul>
+          {CATEGORIES.map((c) => (
+            <li><a href={`/category/${c.key}/`}>{c.name}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>사이트</h3>
+        <ul>
+          <li><a href="/about/">사이트 소개</a></li>
+          <li><a href="/contact/">문의하기</a></li>
+          <li><a href="/privacy/">개인정보처리방침</a></li>
+          <li><a href="/rss.xml">RSS 구독</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {SITE.name} ({SITE.nameEn}). All rights reserved.</p>
+      <p>공식 통계와 공개 자료로 확인하는 실전 정보 노트 · 에디터 {SITE.author}</p>
+    </div>
+  </div>
+</footer>

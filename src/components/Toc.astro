@@ -1,0 +1,63 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<details class="toc" open data-toc>
+  <summary class="toc-title">목차<span class="toc-caret" aria-hidden="true"></span></summary>
+  {items.length === 0 ? (
+    <p class="toc-empty">이 글은 소제목 없이 구성되어 있습니다.</p>
+  ) : (
+    <ul class="toc-list">
+      {items.map((h) => (
+        <li class={`depth-${h.depth}`}>
+          <a class="toc-link" href={`#${h.slug}`} data-depth={h.depth}>{h.text}</a>
+        </li>
+      ))}
+    </ul>
+  )}
+</details>
+
+<script>
+  // 좁은 화면에서는 목차를 접어 두고, 펼쳐서 쓸 수 있게 합니다.
+  const toc = document.querySelector<HTMLDetailsElement>('[data-toc]');
+  if (toc && window.matchMedia('(max-width: 1024px)').matches) {
+    toc.open = false;
+  }
+
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
+  const targets = links
+    .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if (targets.length) {
+    const setActive = (id: string) => {
+      links.forEach((link) => {
+        const active = decodeURIComponent(link.hash.slice(1)) === id;
+        link.classList.toggle('is-active', active);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: '-90px 0px -70% 0px', threshold: [0, 1] },
+    );
+
+    targets.forEach((t) => observer.observe(t));
+  }
+</script>

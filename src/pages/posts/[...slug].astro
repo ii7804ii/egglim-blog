@@ -1,0 +1,235 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Toc from '../../components/Toc.astro';
+import PostCard from '../../components/PostCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { getPublishedPosts, pickRelated, readingTime, formatDate, type Post } from '../../lib/posts';
+import { getCategory, SITE } from '../../config';
+import { tagLabel } from '../../data/tags';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+
+const all = await getPublishedPosts();
+const category = getCategory(post.data.category);
+const minutes = readingTime(post.body);
+const related = pickRelated(post, all, 3);
+
+const index = all.findIndex((p) => p.id === post.id);
+const newer = index > 0 ? all[index - 1] : undefined;
+const older = index >= 0 && index < all.length - 1 ? all[index + 1] : undefined;
+
+const siteUrl = Astro.site ?? new URL('https://note.e-gglim.com');
+const postUrl = new URL(`/posts/${post.id}/`, siteUrl).href;
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  inLanguage: 'ko-KR',
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  author: { '@type': 'Person', name: SITE.author },
+  publisher: { '@type': 'Organization', name: SITE.name, url: siteUrl.href },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+  articleSection: category.name,
+  keywords: post.data.tags.map(tagLabel).join(', '),
+  wordCount: (post.body ?? '').replace(/\s+/g, '').length,
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '홈', item: siteUrl.href },
+    { '@type': 'ListItem', position: 2, name: category.name, item: new URL(`/category/${category.key}/`, siteUrl).href },
+    { '@type': 'ListItem', position: 3, name: post.data.title, item: postUrl },
+  ],
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  ogType="article"
+  jsonLd={[articleLd, breadcrumbLd]}
+>
+  <div class="progress-bar" id="progress"></div>
+
+  <Breadcrumbs
+    items={[
+      { label: category.name, href: `/category/${category.key}/` },
+      { label: post.data.title },
+    ]}
+  />
+
+  <div class="wrap">
+    <header class="post-header">
+      <a class="chip" href={`/category/${category.key}/`}>{category.name}</a>
+      <h1 class="post-title">{post.data.title}</h1>
+      <p class="post-desc">{post.data.description}</p>
+      <div class="post-meta">
+        <span class="meta-author">
+          <span class="avatar" aria-hidden="true">{SITE.author.slice(0, 1)}</span>
+          {SITE.author}
+        </span>
+        <span class="meta-sep" aria-hidden="true"></span>
+        <span>{formatDate(post.data.pubDate)}</span>
+        {post.data.updatedDate && <span>· 최종 수정 {formatDate(post.data.updatedDate)}</span>}
+        <span class="meta-sep" aria-hidden="true"></span>
+        <span>약 {minutes}분</span>
+      </div>
+    </header>
+
+    <div class="post-layout">
+      <div class="post-main">
+        {post.data.summary.length > 0 && (
+          <section class="summary-box" aria-label="핵심 요약">
+            <div class="summary-title">핵심 요약</div>
+            <ul class="summary-list">
+              {post.data.summary.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+        )}
+
+        <div id="ad-mid-holder" hidden>
+          <AdSlot slot={SITE.adSlots.mid} class="ad-unit--mid" />
+        </div>
+
+        <AdSlot slot={SITE.adSlots.top} class="ad-unit--top" />
+
+        <div class="prose" id="article-body">
+          <Content />
+        </div>
+
+        <AdSlot slot={SITE.adSlots.bottom} class="ad-unit--bottom" />
+
+        {post.data.tags.length > 0 && (
+          <div class="tag-list" aria-label="태그">
+            {post.data.tags.map((tag) => (
+              <a class="tag" href={`/tag/${tag}/`}>{tagLabel(tag)}</a>
+            ))}
+          </div>
+        )}
+
+        {(newer || older) && (
+          <nav class="post-nav" aria-label="이전 글과 다음 글">
+            {older ? (
+              <a href={`/posts/${older.id}/`}>
+                <span class="nav-label">이전 글</span>
+                <span class="nav-title">{older.data.title}</span>
+              </a>
+            ) : (
+              <span></span>
+            )}
+            {newer ? (
+              <a class="is-next" href={`/posts/${newer.id}/`}>
+                <span class="nav-label">다음 글</span>
+                <span class="nav-title">{newer.data.title}</span>
+              </a>
+            ) : (
+              <span></span>
+            )}
+          </nav>
+        )}
+      </div>
+
+      <aside class="post-aside">
+        <Toc headings={headings} />
+        <div class="aside-box">
+          <h3>이끌림 노트의 기준</h3>
+          <p>통계와 요율에는 기준일을 붙입니다. 확인되지 않은 숫자는 추정이라고 밝히고, 광고로 결론을 바꾸지 않습니다.</p>
+          <a class="btn btn--ghost" href="/about/" style="width:100%;">편집 원칙 보기</a>
+        </div>
+        {related.length > 0 && (
+          <div class="aside-box">
+            <h3>함께 보면 좋은 글</h3>
+            <ul>
+              {related.slice(0, 3).map((r) => (
+                <li><a href={`/posts/${r.id}/`}>{r.data.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </div>
+
+  {related.length > 0 && (
+    <section class="section section--soft" style="margin-top:56px;">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>관련 글 3편</h2>
+            <p class="section-desc">신청 전에 함께 확인하면 놓치는 조건이 줄어듭니다.</p>
+          </div>
+        </div>
+        <div class="post-grid">
+          {related.map((r) => <PostCard post={r} />)}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  // 읽기 진행률
+  const bar = document.getElementById('progress');
+  const article = document.getElementById('article-body');
+
+  const updateProgress = () => {
+    if (!bar || !article) return;
+    const rect = article.getBoundingClientRect();
+    const total = rect.height - window.innerHeight * 0.4;
+    const passed = Math.min(Math.max(-rect.top + 120, 0), Math.max(total, 1));
+    bar.style.width = `${(passed / Math.max(total, 1)) * 100}%`;
+  };
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  // 본문 중단 광고: 두 번째 h2 뒤로 옮긴 뒤 광고를 요청합니다.
+  const midHolder = document.getElementById('ad-mid-holder');
+  const midUnit = midHolder?.firstElementChild as HTMLElement | null;
+  const bodyEl = document.getElementById('article-body');
+  if (midUnit && bodyEl) {
+    const headings = bodyEl.querySelectorAll('h2');
+    const anchor = headings[1] ?? headings[0];
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(midUnit, anchor.nextSibling);
+    } else {
+      bodyEl.appendChild(midUnit);
+    }
+    midHolder?.remove();
+  }
+
+  // 페이지에 남은 광고 슬롯을 순서대로 요청합니다.
+  const w = window as unknown as { adsbygoogle?: unknown[] };
+  document.querySelectorAll('ins.adsbygoogle').forEach(() => {
+    (w.adsbygoogle = w.adsbygoogle || []).push({});
+  });
+
+  // 마크다운 표를 가로 스크롤 컨테이너로 감싸기
+  if (article) {
+    article.querySelectorAll('table').forEach((table) => {
+      if (table.parentElement?.classList.contains('table-scroll')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'table-scroll';
+      table.parentNode?.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+  }
+</script>
