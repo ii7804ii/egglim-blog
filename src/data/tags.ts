@@ -34,6 +34,9 @@ export const TAG_LABELS: Record<string, string> = {
   senior: '어르신',
   'child-health': '어린이 건강',
   pregnant: '임신부',
+  indoor: '실내',
+  yongin: '용인',
+  family: '가족 나들이',
 };
 
 export function tagLabel(slug: string): string {
