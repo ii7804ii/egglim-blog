@@ -27,6 +27,13 @@ export const TAG_LABELS: Record<string, string> = {
   tax: '세금',
   'real-transaction': '실거래가',
   checklist: '체크리스트',
+  influenza: '독감',
+  vaccination: '예방접종',
+  'free-vaccine': '무료 접종',
+  kdca: '질병관리청',
+  senior: '어르신',
+  'child-health': '어린이 건강',
+  pregnant: '임신부',
 };
 
 export function tagLabel(slug: string): string {
