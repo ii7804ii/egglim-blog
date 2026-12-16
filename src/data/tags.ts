@@ -37,6 +37,9 @@ export const TAG_LABELS: Record<string, string> = {
   indoor: '실내',
   yongin: '용인',
   family: '가족 나들이',
+  subscription: '청약',
+  'housing-fund': '주택도시기금',
+  conversion: '전환',
 };
 
 export function tagLabel(slug: string): string {
