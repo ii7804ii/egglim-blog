@@ -1332,6 +1332,93 @@ button {
   color: #065f46;
 }
 
+/* 여행 준비 버튼 카드 (항공권·기차·렌트카·숙소) */
+.cta-box {
+  margin: 2.1em 0;
+  padding: 20px 20px 18px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #f7f9ff 0%, #ffffff 100%);
+  box-shadow: var(--shadow-sm);
+}
+
+.cta-title {
+  display: block;
+  font-weight: 900;
+  font-size: 0.98rem;
+  color: var(--accent-deep);
+  letter-spacing: -0.01em;
+}
+
+.cta-lead {
+  margin: 6px 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.cta-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cta-buttons li {
+  margin: 0;
+}
+
+.cta-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 13px 15px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--accent-deep);
+  text-decoration: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.cta-btn:hover,
+.cta-btn:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px -12px rgba(47, 86, 199, 0.75);
+  transform: translateY(-1px);
+}
+
+.cta-btn-label {
+  font-weight: 800;
+  font-size: 0.96rem;
+  letter-spacing: -0.01em;
+}
+
+.cta-btn-desc {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.cta-note {
+  margin: 12px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--muted-light);
+}
+
+@media (max-width: 560px) {
+  .cta-box {
+    padding: 16px 14px 14px;
+  }
+
+  .cta-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* --------------------------------------------------------- tags & nav */
 
 .tag-list {
