@@ -44,6 +44,8 @@ export const TAG_LABELS: Record<string, string> = {
   norovirus: '노로바이러스',
   'infectious-disease': '감염병',
   'food-safety': '식품 안전',
+  lotto1255: '1255회',
+  'number-drought': '미출현 번호',
 };
 
 export function tagLabel(slug: string): string {
