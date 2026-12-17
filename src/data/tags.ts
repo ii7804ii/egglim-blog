@@ -40,6 +40,9 @@ export const TAG_LABELS: Record<string, string> = {
   subscription: '청약',
   'housing-fund': '주택도시기금',
   conversion: '전환',
+  norovirus: '노로바이러스',
+  'infectious-disease': '감염병',
+  'food-safety': '식품 안전',
 };
 
 export function tagLabel(slug: string): string {
