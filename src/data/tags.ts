@@ -49,6 +49,8 @@ export const TAG_LABELS: Record<string, string> = {
   'food-safety': '식품 안전',
   lotto1255: '1255회',
   'number-drought': '미출현 번호',
+  anyang: '안양',
+  gunpo: '군포',
   covid19: '코로나19',
   xfg: 'XFG 백신',
   immunocompromised: '면역저하자',
