@@ -61,3 +61,73 @@ export function countByCategory(posts: Post[]): Record<string, number> {
   }
   return counts;
 }
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+/** 마크다운 강조·링크·HTML 태그를 걷어내고 한 줄 텍스트로 정리합니다. */
+const stripMarkdown = (text: string) =>
+  text
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`]/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * 본문의 '## 자주 묻는 질문' 섹션에서 Q/A를 뽑아 FAQPage 구조화 데이터로 씁니다.
+ * - 이끌림 노트 양식: **Q. 질문** 다음 줄부터 답변
+ * - 스펙콕·생활온도 양식: ### 질문 다음 줄부터 답변
+ */
+export function extractFaq(body: string | undefined): FaqItem[] {
+  if (!body) return [];
+  const heading = body.match(/^##\s*(?:자주\s*묻는\s*질문|FAQ)[^\n]*$/m);
+  if (!heading || heading.index === undefined) return [];
+  let section = body.slice(heading.index + heading[0].length);
+  const nextH2 = section.search(/^##\s+/m);
+  if (nextH2 >= 0) section = section.slice(0, nextH2);
+  const hr = section.search(/^---\s*$/m);
+  if (hr >= 0) section = section.slice(0, hr);
+
+  const items: FaqItem[] = [];
+  const blocks = section
+    .split(/\r?\n\s*\r?\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+
+  for (let i = 0; i < blocks.length; i += 1) {
+    const block = blocks[i];
+    // 이끌림 노트 양식: **Q. 질문**\n답변 이 한 블록에 들어 있음
+    const boldQ = block.match(/^\*\*Q\.?\s*([^\n]+?)\*\*\s*\r?\n?([\s\S]*)$/);
+    if (boldQ) {
+      const question = stripMarkdown(boldQ[1]);
+      const answer = stripMarkdown(boldQ[2]);
+      if (question && answer) items.push({ question, answer });
+      continue;
+    }
+    // 스펙콕·생활온도 양식: ### 질문 블록 다음 블록이 답변
+    const h3Q = block.match(/^###\s+([^\n]+)$/);
+    if (h3Q) {
+      const next = blocks[i + 1];
+      if (!next || next.startsWith('### ') || next.startsWith('**Q')) continue;
+      const question = stripMarkdown(h3Q[1]);
+      const answer = stripMarkdown(next);
+      if (question && answer) items.push({ question, answer });
+      i += 1;
+    }
+  }
+  return items;
+}
+
+/** 본문 첫 이미지의 경로(예: /images/a.webp)를 찾습니다. og:image·Article image에 씁니다. */
+export function firstImage(body: string | undefined): string | undefined {
+  if (!body) return undefined;
+  const match =
+    body.match(/<img[^>]+src=["'](\/[^"']+\.(?:webp|jpe?g|png))["']/i) ??
+    body.match(/!\[[^\]]*\]\((\/[^)]+)\)/);
+  return match?.[1];
+}

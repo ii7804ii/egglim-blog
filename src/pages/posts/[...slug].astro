@@ -5,7 +5,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Toc from '../../components/Toc.astro';
 import PostCard from '../../components/PostCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { getPublishedPosts, pickRelated, readingTime, formatDate, type Post } from '../../lib/posts';
+import { getPublishedPosts, pickRelated, readingTime, formatDate, extractFaq, firstImage, type Post } from '../../lib/posts';
 import { getCategory, SITE } from '../../config';
 import { tagLabel } from '../../data/tags';
 
@@ -32,6 +32,10 @@ const older = index >= 0 && index < all.length - 1 ? all[index + 1] : undefined;
 
 const siteUrl = Astro.site ?? new URL('https://note.e-gglim.com');
 const postUrl = new URL(`/posts/${post.id}/`, siteUrl).href;
+const ogImage = firstImage(post.body);
+const defaultImage = new URL('/og-default.png', siteUrl).href;
+const articleImage = ogImage ? new URL(ogImage, siteUrl).href : defaultImage;
+const faq = extractFaq(post.body);
 
 const articleLd = {
   '@context': 'https://schema.org',
@@ -42,7 +46,13 @@ const articleLd = {
   datePublished: post.data.pubDate.toISOString(),
   dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
   author: { '@type': 'Person', name: SITE.author },
-  publisher: { '@type': 'Organization', name: SITE.name, url: siteUrl.href },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: siteUrl.href,
+    logo: { '@type': 'ImageObject', url: defaultImage },
+  },
+  image: [articleImage],
   mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
   articleSection: category.name,
   keywords: post.data.tags.map(tagLabel).join(', '),
@@ -58,13 +68,26 @@ const breadcrumbLd = {
     { '@type': 'ListItem', position: 3, name: post.data.title, item: postUrl },
   ],
 };
+
+const faqLd = faq.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    }
+  : undefined;
 ---
 
 <BaseLayout
   title={post.data.title}
   description={post.data.description}
   ogType="article"
-  jsonLd={[articleLd, breadcrumbLd]}
+  ogImage={ogImage}
+  jsonLd={[articleLd, breadcrumbLd, ...(faqLd ? [faqLd] : [])]}
 >
   <div class="progress-bar" id="progress"></div>
 
