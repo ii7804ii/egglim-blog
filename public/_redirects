@@ -1,0 +1,5 @@
+# Google Search Console HTML-file verification
+# Cloudflare Pages/Workers static assets redirect /x.html → /x (308) by default,
+# and Search Console does not follow redirects when checking the verification file.
+# Proxy the exact .html path to the clean route so it answers 200 in place.
+/google1f0c0ea9ba6cad6a.html /google1f0c0ea9ba6cad6a 200
