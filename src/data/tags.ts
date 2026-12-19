@@ -54,6 +54,10 @@ export const TAG_LABELS: Record<string, string> = {
   covid19: '코로나19',
   xfg: 'XFG 백신',
   immunocompromised: '면역저하자',
+  checkup: '건강검진',
+  'cancer-screening': '암검진',
+  'lung-function': '폐기능검사',
+  nhis: '국민건강보험공단',
 };
 
 export function tagLabel(slug: string): string {
